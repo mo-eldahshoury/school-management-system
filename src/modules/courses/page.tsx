@@ -11,6 +11,8 @@ import {
     Users,
     Clock,
     Layers,
+    LayoutGrid,
+    Table as TableIcon,
 } from "lucide-react";
 import {
     Table,
@@ -33,6 +35,8 @@ import type {
     CourseStatus,
 } from "@/modules/courses/types";
 import { cn } from "@/lib/utils";
+
+type ViewMode = "table" | "cards";
 
 const STATUS_STYLE: Record<CourseStatus, string> = {
     Active:
@@ -66,6 +70,7 @@ export default function CoursesPage() {
     const [loading, setLoading] = React.useState(true);
     const [search, setSearch] = React.useState("");
     const [statusFilter, setStatusFilter] = React.useState<"All" | CourseStatus>("All");
+    const [viewMode, setViewMode] = React.useState<ViewMode>("table");
 
     const [isModalOpen, setIsModalOpen] = React.useState(false);
     const [editingId, setEditingId] = React.useState<string | null>(null);
@@ -193,7 +198,7 @@ export default function CoursesPage() {
     }
 
     return (
-        <div className="p-6 space-y-6 text-slate-100">
+        <div className="p-4 sm:p-6 space-y-6 text-slate-100">
             {/* Header */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -205,14 +210,52 @@ export default function CoursesPage() {
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={openAddModal}
-                    className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-500 transition-colors w-fit"
-                >
-                    <Plus className="h-4 w-4" />
-                    <span>Add Course</span>
-                </button>
+                <div className="flex items-center gap-2.5">
+                    {/* View Mode Switcher (Table / Cards) */}
+                    <div
+                        className="inline-flex items-center rounded-lg border border-slate-800 bg-[#0d1322] p-1"
+                        role="group"
+                        aria-label="Switch courses view"
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setViewMode("table")}
+                            title="Table View"
+                            aria-label="Table View"
+                            className={cn(
+                                "rounded-md p-2 transition-colors",
+                                viewMode === "table"
+                                    ? "bg-indigo-600 text-white"
+                                    : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                            )}
+                        >
+                            <TableIcon className="h-4 w-4" />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setViewMode("cards")}
+                            title="Cards View"
+                            aria-label="Cards View"
+                            className={cn(
+                                "rounded-md p-2 transition-colors",
+                                viewMode === "cards"
+                                    ? "bg-indigo-600 text-white"
+                                    : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                            )}
+                        >
+                            <LayoutGrid className="h-4 w-4" />
+                        </button>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={openAddModal}
+                        className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-500 transition-colors w-fit"
+                    >
+                        <Plus className="h-4 w-4" />
+                        <span>Add Course</span>
+                    </button>
+                </div>
             </div>
 
             {/* Summary Cards */}
@@ -280,139 +323,228 @@ export default function CoursesPage() {
                 </div>
             </div>
 
-            {/* Table */}
-            <div className="rounded-xl border border-slate-800/90 bg-[#0d1322] overflow-hidden">
-                <div className="overflow-x-auto max-h-[calc(100vh-340px)]">
-                    <Table className="min-w-full table-auto">
-                        <TableHeader className="bg-[#11192d] sticky top-0 z-10">
-                            <TableRow className="border-b border-slate-800/80 hover:bg-transparent">
-                                <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase text-slate-400">
-                                    Course
-                                </TableHead>
-                                <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase text-slate-400">
-                                    Instructor & Track
-                                </TableHead>
-                                <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase text-slate-400">
-                                    Level
-                                </TableHead>
-                                <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase text-slate-400">
-                                    Content
-                                </TableHead>
-                                <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase text-slate-400">
-                                    Students
-                                </TableHead>
-                                <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase text-slate-400">
-                                    Status
-                                </TableHead>
-                                <TableHead className="py-3.5 px-5 text-right text-xs font-semibold uppercase text-slate-400">
-                                    Actions
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
-
-                        <TableBody className="divide-y divide-slate-800/60 text-sm">
-                            {loading ? (
-                                <TableRow>
-                                    <TableCell colSpan={7} className="py-10 text-center text-slate-400">
-                                        Loading courses...
-                                    </TableCell>
-                                </TableRow>
-                            ) : filteredCourses.length === 0 ? (
-                                <TableRow>
-                                    <TableCell colSpan={7} className="py-10 text-center text-slate-400">
-                                        No courses match your search or filter.
-                                    </TableCell>
-                                </TableRow>
-                            ) : (
-                                filteredCourses.map((course) => (
-                                    <TableRow
-                                        key={course.id}
-                                        className="border-slate-800/60 hover:bg-slate-800/35 transition-colors"
-                                    >
-                                        <TableCell className="py-3.5 px-5">
-                                            <div>
-                                                <span className="inline-block rounded bg-indigo-500/15 border border-indigo-500/25 px-2 py-0.5 text-[11px] font-semibold text-indigo-300 mb-1">
-                                                    {course.code}
-                                                </span>
-                                                <p className="font-medium text-white">{course.title}</p>
-                                            </div>
-                                        </TableCell>
-
-                                        <TableCell className="py-3.5 px-5">
-                                            <div className="space-y-0.5">
-                                                <p className="text-xs font-medium text-slate-200">
-                                                    {course.instructor}
-                                                </p>
-                                                <p className="text-xs text-slate-400">{course.category}</p>
-                                            </div>
-                                        </TableCell>
-
-                                        <TableCell className="py-3.5 px-5">
-                                            <span
-                                                className={cn(
-                                                    "rounded-md border px-2.5 py-0.5 text-xs font-medium",
-                                                    LEVEL_STYLE[course.level]
-                                                )}
-                                            >
-                                                {course.level}
-                                            </span>
-                                        </TableCell>
-
-                                        <TableCell className="py-3.5 px-5 text-xs text-slate-300 whitespace-nowrap">
-                                            <div className="space-y-0.5">
-                                                <p className="inline-flex items-center gap-1">
-                                                    <Layers className="h-3.5 w-3.5 text-indigo-400" />
-                                                    {course.lessonsCount} lessons
-                                                </p>
-                                                <p className="text-slate-400">{course.durationHours} hours</p>
-                                            </div>
-                                        </TableCell>
-
-                                        <TableCell className="py-3.5 px-5 text-slate-200 whitespace-nowrap">
-                                            {course.enrolledCount}
-                                        </TableCell>
-
-                                        <TableCell className="py-3.5 px-5">
-                                            <button
-                                                type="button"
-                                                onClick={() => handleCycleStatus(course.id)}
-                                                title="Click to cycle status"
-                                                className={cn(
-                                                    "rounded-full px-2.5 py-0.5 text-xs font-medium border transition-colors",
-                                                    STATUS_STYLE[course.status]
-                                                )}
-                                            >
-                                                {course.status}
-                                            </button>
-                                        </TableCell>
-
-                                        <TableCell className="py-3.5 px-5 text-right whitespace-nowrap">
-                                            <div className="inline-flex items-center gap-1">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => openEditModal(course)}
-                                                    aria-label={`Edit ${course.title}`}
-                                                    className="rounded-md p-2 text-slate-400 hover:bg-indigo-500/15 hover:text-indigo-300 transition-colors"
-                                                >
-                                                    <Pencil className="h-4 w-4" />
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleDelete(course.id)}
-                                                    aria-label={`Delete ${course.title}`}
-                                                    className="rounded-md p-2 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300 transition-colors"
-                                                >
-                                                    <Trash2 className="h-4 w-4" />
-                                                </button>
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
+            {/* Loading / Empty / Data View */}
+            {loading ? (
+                <div className="rounded-xl border border-slate-800/90 bg-[#0d1322] py-10 text-center text-sm text-slate-400">
+                    Loading courses...
                 </div>
-            </div>
+            ) : filteredCourses.length === 0 ? (
+                <div className="rounded-xl border border-slate-800/90 bg-[#0d1322] py-10 text-center text-sm text-slate-400">
+                    No courses match your search or filter.
+                </div>
+            ) : (
+                <>
+                    {/* Desktop Table View (when viewMode === "table") */}
+                    {viewMode === "table" && (
+                        <div className="hidden md:block rounded-xl border border-slate-800/90 bg-[#0d1322] overflow-hidden">
+                            <div className="overflow-x-auto max-h-[calc(100vh-340px)]">
+                                <Table className="min-w-full table-auto">
+                                    <TableHeader className="bg-[#11192d] sticky top-0 z-10">
+                                        <TableRow className="border-b border-slate-800/80 hover:bg-transparent">
+                                            <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase text-slate-400">
+                                                Course
+                                            </TableHead>
+                                            <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase text-slate-400">
+                                                Instructor & Track
+                                            </TableHead>
+                                            <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase text-slate-400">
+                                                Level
+                                            </TableHead>
+                                            <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase text-slate-400">
+                                                Content
+                                            </TableHead>
+                                            <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase text-slate-400">
+                                                Students
+                                            </TableHead>
+                                            <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase text-slate-400">
+                                                Status
+                                            </TableHead>
+                                            <TableHead className="py-3.5 px-5 text-right text-xs font-semibold uppercase text-slate-400">
+                                                Actions
+                                            </TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+
+                                    <TableBody className="divide-y divide-slate-800/60 text-sm">
+                                        {filteredCourses.map((course) => (
+                                            <TableRow
+                                                key={course.id}
+                                                className="border-slate-800/60 hover:bg-slate-800/35 transition-colors"
+                                            >
+                                                <TableCell className="py-3.5 px-5">
+                                                    <div>
+                                                        <span className="inline-block rounded bg-indigo-500/15 border border-indigo-500/25 px-2 py-0.5 text-[11px] font-semibold text-indigo-300 mb-1">
+                                                            {course.code}
+                                                        </span>
+                                                        <p className="font-medium text-white">{course.title}</p>
+                                                    </div>
+                                                </TableCell>
+
+                                                <TableCell className="py-3.5 px-5">
+                                                    <div className="space-y-0.5">
+                                                        <p className="text-xs font-medium text-slate-200">
+                                                            {course.instructor}
+                                                        </p>
+                                                        <p className="text-xs text-slate-400">{course.category}</p>
+                                                    </div>
+                                                </TableCell>
+
+                                                <TableCell className="py-3.5 px-5">
+                                                    <span
+                                                        className={cn(
+                                                            "rounded-md border px-2.5 py-0.5 text-xs font-medium",
+                                                            LEVEL_STYLE[course.level]
+                                                        )}
+                                                    >
+                                                        {course.level}
+                                                    </span>
+                                                </TableCell>
+
+                                                <TableCell className="py-3.5 px-5 text-xs text-slate-300 whitespace-nowrap">
+                                                    <div className="space-y-0.5">
+                                                        <p className="inline-flex items-center gap-1">
+                                                            <Layers className="h-3.5 w-3.5 text-indigo-400" />
+                                                            {course.lessonsCount} lessons
+                                                        </p>
+                                                        <p className="text-slate-400">{course.durationHours} hours</p>
+                                                    </div>
+                                                </TableCell>
+
+                                                <TableCell className="py-3.5 px-5 text-slate-200 whitespace-nowrap">
+                                                    {course.enrolledCount}
+                                                </TableCell>
+
+                                                <TableCell className="py-3.5 px-5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleCycleStatus(course.id)}
+                                                        title="Click to cycle status"
+                                                        className={cn(
+                                                            "rounded-full px-2.5 py-0.5 text-xs font-medium border transition-colors",
+                                                            STATUS_STYLE[course.status]
+                                                        )}
+                                                    >
+                                                        {course.status}
+                                                    </button>
+                                                </TableCell>
+
+                                                <TableCell className="py-3.5 px-5 text-right whitespace-nowrap">
+                                                    <div className="inline-flex items-center gap-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openEditModal(course)}
+                                                            aria-label={`Edit ${course.title}`}
+                                                            className="rounded-md p-2 text-slate-400 hover:bg-indigo-500/15 hover:text-indigo-300 transition-colors"
+                                                        >
+                                                            <Pencil className="h-4 w-4" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDelete(course.id)}
+                                                            aria-label={`Delete ${course.title}`}
+                                                            className="rounded-md p-2 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300 transition-colors"
+                                                        >
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </button>
+                                                    </div>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Cards View (always on mobile < md, or when viewMode === "cards") */}
+                    <div
+                        className={cn(
+                            "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4",
+                            viewMode === "table" ? "md:hidden" : "grid"
+                        )}
+                    >
+                        {filteredCourses.map((course) => (
+                            <div
+                                key={course.id}
+                                className="rounded-xl border border-slate-800/90 bg-[#0d1322] p-4 flex flex-col justify-between gap-4 hover:border-slate-700 transition-colors"
+                            >
+                                <div className="space-y-3">
+                                    <div className="flex items-start justify-between gap-2">
+                                        <span className="inline-block rounded bg-indigo-500/15 border border-indigo-500/25 px-2 py-0.5 text-[11px] font-semibold text-indigo-300">
+                                            {course.code}
+                                        </span>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => handleCycleStatus(course.id)}
+                                            title="Click to cycle status"
+                                            className={cn(
+                                                "rounded-full px-2.5 py-0.5 text-xs font-medium border transition-colors",
+                                                STATUS_STYLE[course.status]
+                                            )}
+                                        >
+                                            {course.status}
+                                        </button>
+                                    </div>
+
+                                    <div>
+                                        <h3 className="font-semibold text-white text-base">
+                                            {course.title}
+                                        </h3>
+                                        <p className="text-xs text-slate-400 mt-0.5">
+                                            {course.instructor} • {course.category}
+                                        </p>
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                                        <span
+                                            className={cn(
+                                                "rounded-md border px-2 py-0.5 font-medium",
+                                                LEVEL_STYLE[course.level]
+                                            )}
+                                        >
+                                            {course.level}
+                                        </span>
+                                        <span className="rounded-md bg-slate-900 border border-slate-800 px-2 py-0.5 text-slate-300 inline-flex items-center gap-1">
+                                            <Layers className="h-3 w-3 text-indigo-400" />
+                                            {course.lessonsCount} lessons
+                                        </span>
+                                        <span className="rounded-md bg-slate-900 border border-slate-800 px-2 py-0.5 text-slate-300">
+                                            {course.durationHours}h
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center justify-between border-t border-slate-800/80 pt-3 text-xs">
+                                    <span className="text-slate-300 inline-flex items-center gap-1.5">
+                                        <Users className="h-3.5 w-3.5 text-emerald-400" />
+                                        <strong className="text-white">{course.enrolledCount}</strong> enrolled
+                                    </span>
+
+                                    <div className="flex items-center gap-1">
+                                        <button
+                                            type="button"
+                                            onClick={() => openEditModal(course)}
+                                            aria-label={`Edit ${course.title}`}
+                                            className="rounded-md p-2 text-slate-400 hover:bg-indigo-500/15 hover:text-indigo-300 transition-colors"
+                                        >
+                                            <Pencil className="h-4 w-4" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDelete(course.id)}
+                                            aria-label={`Delete ${course.title}`}
+                                            className="rounded-md p-2 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300 transition-colors"
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </>
+            )}
 
             {/* Add / Edit Course Modal */}
             {isModalOpen && (
