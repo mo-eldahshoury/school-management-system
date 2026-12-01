@@ -12,14 +12,24 @@ interface ProfileData {
 const DEFAULT_PROFILE: ProfileData = {
     name: "Mohamed El-Dahshoury",
     role: "Super Admin",
-    avatarUrl: "public/avatar.jpg",
+    avatarUrl: "/images/avatar.jpg",
 };
 
-const PROFILE_STORAGE_KEY = "erp_admin_profile_v1";
+const PROFILE_STORAGE_KEY = "erp_admin_profile_v2";
+
+function normalizeAvatarUrl(url: string): string {
+    const trimmed = url.trim();
+    if (!trimmed) return "";
+    if (trimmed.startsWith("public/")) {
+        return "/" + trimmed.slice("public/".length);
+    }
+    return trimmed;
+}
 
 export function UserProfileMenu() {
     const [profile, setProfile] = React.useState<ProfileData>(DEFAULT_PROFILE);
     const [isOpen, setIsOpen] = React.useState(false);
+    const [imgError, setImgError] = React.useState(false);
 
     // Form states inside quick edit popover
     const [nameInput, setNameInput] = React.useState(DEFAULT_PROFILE.name);
@@ -31,25 +41,44 @@ export function UserProfileMenu() {
             const saved = window.localStorage.getItem(PROFILE_STORAGE_KEY);
             if (saved) {
                 const parsed: ProfileData = JSON.parse(saved);
-                setProfile(parsed);
-                setNameInput(parsed.name);
-                setRoleInput(parsed.role);
-                setAvatarInput(parsed.avatarUrl);
+                const normalizedUrl = normalizeAvatarUrl(
+                    parsed.avatarUrl ?? DEFAULT_PROFILE.avatarUrl
+                );
+                const merged: ProfileData = {
+                    name: parsed.name || DEFAULT_PROFILE.name,
+                    role: parsed.role || DEFAULT_PROFILE.role,
+                    avatarUrl: normalizedUrl,
+                };
+                setProfile(merged);
+                setNameInput(merged.name);
+                setRoleInput(merged.role);
+                setAvatarInput(merged.avatarUrl);
             }
         } catch {
             // ignore storage errors
         }
     }, []);
 
+    React.useEffect(() => {
+        setImgError(false);
+    }, [profile.avatarUrl]);
+
     function handleSaveProfile(e: React.FormEvent) {
         e.preventDefault();
+        const cleanUrl = normalizeAvatarUrl(avatarInput);
         const updated: ProfileData = {
             name: nameInput.trim() || DEFAULT_PROFILE.name,
             role: roleInput.trim() || DEFAULT_PROFILE.role,
-            avatarUrl: avatarInput.trim(),
+            avatarUrl: cleanUrl,
         };
         setProfile(updated);
-        window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(updated));
+        setAvatarInput(cleanUrl);
+        setImgError(false);
+        try {
+            window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(updated));
+        } catch {
+            // ignore storage errors
+        }
         setIsOpen(false);
     }
 
@@ -73,6 +102,8 @@ export function UserProfileMenu() {
         .join("")
         .toUpperCase();
 
+    const showImage = Boolean(profile.avatarUrl) && !imgError;
+
     return (
         <div className="relative">
             <button
@@ -80,10 +111,11 @@ export function UserProfileMenu() {
                 onClick={() => setIsOpen((prev) => !prev)}
                 className="flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-left hover:bg-slate-800/70 transition-colors"
             >
-                {profile.avatarUrl ? (
+                {showImage ? (
                     <img
                         src={profile.avatarUrl}
                         alt={profile.name}
+                        onError={() => setImgError(true)}
                         className="h-9 w-9 rounded-full object-cover border border-indigo-500/40"
                     />
                 ) : (
@@ -140,7 +172,7 @@ export function UserProfileMenu() {
                                 <input
                                     value={avatarInput}
                                     onChange={(e) => setAvatarInput(e.target.value)}
-                                    placeholder="/images/admin.png or https://..."
+                                    placeholder="/images/avatar.jpg or https://..."
                                     className="flex-1 rounded-lg border border-slate-800 bg-[#070b14] px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
                                 />
                                 <label className="cursor-pointer rounded-lg border border-slate-700 bg-slate-800/80 p-2 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
