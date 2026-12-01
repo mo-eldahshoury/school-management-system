@@ -13,7 +13,7 @@ export default function RootLayout({
       <head>
         <title>Erp-System</title>
       </head>
-      <body className="h-full overflow-auto">
+      <body className="h-full overflow-auto" suppressHydrationWarning>
         <SidebarProvider>
           <div className="flex min-h-screen w-full">
             <AppSidebar />

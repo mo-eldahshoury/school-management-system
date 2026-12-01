@@ -34,6 +34,16 @@ import type {
 } from "@/modules/students/types";
 import { cn } from "@/lib/utils";
 
+function getInitials(fullName: string) {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "ST";
+  return parts
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+}
+
 export default function StudentsPage() {
   const [students, setStudents] = React.useState<Student[]>([]);
   const [loading, setLoading] = React.useState(true);
@@ -92,7 +102,7 @@ export default function StudentsPage() {
   }
 
   return (
-    <div className="p-6 space-y-6 text-slate-100">
+    <div className="p-4 sm:p-6 space-y-6 text-slate-100">
       {/* Top Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -110,6 +120,7 @@ export default function StudentsPage() {
             <button
               type="button"
               onClick={() => setViewMode("table")}
+              title="Table view"
               aria-label="Table view"
               className={cn(
                 "rounded-md p-1.5 transition-colors",
@@ -123,6 +134,7 @@ export default function StudentsPage() {
             <button
               type="button"
               onClick={() => setViewMode("cards")}
+              title="Cards view"
               aria-label="Cards view"
               className={cn(
                 "rounded-md p-1.5 transition-colors",
@@ -159,7 +171,7 @@ export default function StudentsPage() {
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {(["All", "Active", "Inactive"] as const).map((itemStatus) => (
             <button
               key={itemStatus}
@@ -187,140 +199,146 @@ export default function StudentsPage() {
         <div className="rounded-xl border border-slate-800/90 bg-[#0d1322] p-10 text-center text-sm text-slate-400">
           No students match your current search or filter.
         </div>
-      ) : viewMode === "cards" ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredStudents.map((student) => (
-            <StudentCard
-              key={student.id}
-              student={student}
-              onToggleStatus={handleToggleStatus}
-              onDelete={handleDeleteStudent}
-            />
-          ))}
-        </div>
       ) : (
-        <div className="rounded-xl border border-slate-800/90 bg-[#0d1322] shadow-sm overflow-hidden">
-          <div className="overflow-x-auto max-h-[calc(100vh-280px)]">
-            <Table className="min-w-full table-auto">
-              <TableHeader className="bg-[#11192d] sticky top-0 z-10">
-                <TableRow className="border-b border-slate-800/80 hover:bg-transparent">
-                  <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Full Name
-                  </TableHead>
-                  <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Grade
-                  </TableHead>
-                  <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Status
-                  </TableHead>
-                  <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Phone Number
-                  </TableHead>
-                  <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Parents
-                  </TableHead>
-                  <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Gender
-                  </TableHead>
-                  <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Birthday
-                  </TableHead>
-                  <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Address
-                  </TableHead>
-                  <TableHead className="py-3.5 px-5 text-right text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Actions
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-
-              <TableBody className="divide-y divide-slate-800/60 text-sm">
-                {filteredStudents.map((student) => {
-                  const initials = student.fullName
-                    .split(" ")
-                    .slice(0, 2)
-                    .map((part) => part[0])
-                    .join("")
-                    .toUpperCase();
-
-                  return (
-                    <TableRow
-                      key={student.id}
-                      className="border-slate-800/60 hover:bg-slate-800/35 transition-colors"
-                    >
-                      <TableCell className="py-3.5 px-5">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-500/15 text-xs font-semibold text-indigo-300 border border-indigo-500/25">
-                            {initials}
-                          </div>
-                          <div>
-                            <p className="font-medium text-slate-100">
-                              {student.fullName}
-                            </p>
-                            <p className="text-xs text-slate-400">
-                              {student.username}
-                            </p>
-                          </div>
-                        </div>
-                      </TableCell>
-
-                      <TableCell className="py-3.5 px-5 text-xs font-medium text-indigo-300 whitespace-nowrap">
-                        {student.grade}
-                      </TableCell>
-
-                      <TableCell className="py-3.5 px-5">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleStatus(student.id)}
-                          title="Click to toggle status"
-                          className={cn(
-                            "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium border transition-colors",
-                            student.status === "Active"
-                              ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/25 hover:bg-emerald-500/20"
-                              : "bg-rose-500/10 text-rose-300 border-rose-500/25 hover:bg-rose-500/20"
-                          )}
-                        >
-                          {student.status}
-                        </button>
-                      </TableCell>
-
-                      <TableCell className="py-3.5 px-5 text-slate-300 whitespace-nowrap">
-                        {student.phoneNumber}
-                      </TableCell>
-
-                      <TableCell className="py-3.5 px-5 text-slate-300 whitespace-nowrap">
-                        {student.parents}
-                      </TableCell>
-
-                      <TableCell className="py-3.5 px-5 text-slate-300">
-                        {student.gender}
-                      </TableCell>
-
-                      <TableCell className="py-3.5 px-5 text-slate-400 whitespace-nowrap">
-                        {student.birthday}
-                      </TableCell>
-
-                      <TableCell className="py-3.5 px-5 text-slate-300 whitespace-nowrap">
-                        {student.address}
-                      </TableCell>
-
-                      <TableCell className="py-3.5 px-5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteStudent(student.id)}
-                          aria-label={`Delete ${student.fullName}`}
-                          className="inline-flex items-center justify-center rounded-md p-2 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300 transition-colors"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </TableCell>
+        <>
+          {/* Desktop Table View (when viewMode === "table") */}
+          {viewMode === "table" && (
+            <div className="hidden md:block rounded-xl border border-slate-800/90 bg-[#0d1322] shadow-sm overflow-hidden">
+              <div className="overflow-x-auto max-h-[calc(100vh-280px)]">
+                <Table className="min-w-full table-auto">
+                  <TableHeader className="bg-[#11192d] sticky top-0 z-10">
+                    <TableRow className="border-b border-slate-800/80 hover:bg-transparent">
+                      <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        Full Name
+                      </TableHead>
+                      <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        Grade
+                      </TableHead>
+                      <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        Status
+                      </TableHead>
+                      <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        Phone Number
+                      </TableHead>
+                      <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        Parents
+                      </TableHead>
+                      <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        Gender
+                      </TableHead>
+                      <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        Birthday
+                      </TableHead>
+                      <TableHead className="py-3.5 px-5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        Address
+                      </TableHead>
+                      <TableHead className="py-3.5 px-5 text-right text-xs font-semibold uppercase tracking-wider text-slate-400">
+                        Actions
+                      </TableHead>
                     </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+                  </TableHeader>
+
+                  <TableBody className="divide-y divide-slate-800/60 text-sm">
+                    {filteredStudents.map((student) => {
+                      const initials = getInitials(student.fullName);
+
+                      return (
+                        <TableRow
+                          key={student.id}
+                          className="border-slate-800/60 hover:bg-slate-800/35 transition-colors"
+                        >
+                          <TableCell className="py-3.5 px-5">
+                            <div className="flex items-center gap-3">
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-500/15 text-xs font-semibold text-indigo-300 border border-indigo-500/25">
+                                {initials}
+                              </div>
+                              <div>
+                                <p className="font-medium text-slate-100">
+                                  {student.fullName}
+                                </p>
+                                <p className="text-xs text-slate-400">
+                                  {student.username}
+                                </p>
+                              </div>
+                            </div>
+                          </TableCell>
+
+                          <TableCell className="py-3.5 px-5 text-xs font-medium text-indigo-300 whitespace-nowrap">
+                            {student.grade}
+                          </TableCell>
+
+                          <TableCell className="py-3.5 px-5">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleStatus(student.id)}
+                              title="Click to toggle status"
+                              className={cn(
+                                "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium border transition-colors",
+                                student.status === "Active"
+                                  ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/25 hover:bg-emerald-500/20"
+                                  : "bg-rose-500/10 text-rose-300 border-rose-500/25 hover:bg-rose-500/20"
+                              )}
+                            >
+                              {student.status}
+                            </button>
+                          </TableCell>
+
+                          <TableCell className="py-3.5 px-5 text-slate-300 whitespace-nowrap">
+                            {student.phoneNumber}
+                          </TableCell>
+
+                          <TableCell className="py-3.5 px-5 text-slate-300 whitespace-nowrap">
+                            {student.parents}
+                          </TableCell>
+
+                          <TableCell className="py-3.5 px-5 text-slate-300">
+                            {student.gender}
+                          </TableCell>
+
+                          <TableCell className="py-3.5 px-5 text-slate-400 whitespace-nowrap">
+                            {student.birthday}
+                          </TableCell>
+
+                          <TableCell className="py-3.5 px-5 text-slate-300 whitespace-nowrap">
+                            {student.address}
+                          </TableCell>
+
+                          <TableCell className="py-3.5 px-5 text-right">
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteStudent(student.id)}
+                              aria-label={`Delete ${student.fullName}`}
+                              className="inline-flex items-center justify-center rounded-md p-2 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300 transition-colors"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          )}
+
+          {/* Cards View (always on mobile < md, or when viewMode === "cards") */}
+          <div
+            className={cn(
+              "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3",
+              viewMode === "table" ? "md:hidden" : "grid"
+            )}
+          >
+            {filteredStudents.map((student) => (
+              <StudentCard
+                key={student.id}
+                student={student}
+                onToggleStatus={handleToggleStatus}
+                onDelete={handleDeleteStudent}
+              />
+            ))}
           </div>
-        </div>
+        </>
       )}
 
       {/* Add Student Modal using StudentForm */}
