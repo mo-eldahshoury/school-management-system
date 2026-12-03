@@ -3,6 +3,7 @@
 A modern, modular **School Management System** web application built with **Next.js (App Router)**, **Tailwind CSS**, **shadcn/ui**, **Lucide React**, and `localStorage` persistence.
 
 ## Tech Stack
+
 - **Framework:** Next.js (App Router)
 - **Styling & UI:** Tailwind CSS, shadcn/ui, Lucide React
 - **State & Persistence:** React hooks + browser `localStorage`
