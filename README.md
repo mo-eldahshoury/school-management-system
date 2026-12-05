@@ -1,4 +1,4 @@
-# School Management System
+# School Management System 
 
 A modern, modular **School Management System** web application built with **Next.js (App Router)**, **Tailwind CSS**, **shadcn/ui**, **Lucide React**, and `localStorage` persistence.
 
